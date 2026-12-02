@@ -16,7 +16,6 @@ function podman_setup() {
   pt_volumes["nginx_ssl_certs"]="${PLEXTRAC_HOME:-.}/volumes/nginx_ssl_certs"
   pt_volumes["nginx_logos"]="${PLEXTRAC_HOME:-.}/volumes/nginx_logos"
   pt_volumes["nginx_waf"]="${PLEXTRAC_HOME:-.}/volumes/naxsi-waf"
-  pt_volumes["minio-data"]="${PLEXTRAC_HOME:-.}/volumes/minio"
   pt_volumes["objectstore-data"]="${PLEXTRAC_HOME:-.}/volumes/objectstore"
   for volume in "${!pt_volumes[@]}"; do
     if container_client volume exists "$volume"; then

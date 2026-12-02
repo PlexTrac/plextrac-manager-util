@@ -526,7 +526,6 @@ volumes:
   uploads: {}
   letsencrypt: {}
   localesOverride: {}
-  minio-data: {}
   objectstore-data: {}
   postgres-data: {}
   postgres-initdb:
