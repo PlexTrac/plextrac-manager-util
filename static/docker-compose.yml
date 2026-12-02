@@ -454,39 +454,23 @@ services:
     entrypoint: npm run
     command: "start:contextual-scoring-service"
 
-  minio:
+  # SeaweedFS. It creates the bucket, its expiry and a bucket-scoped identity at start.
+  objectstore:
+    image: plextrac/plextrac-objectstore:stable
+    restart: always
     ports:
       - 127.0.0.1:9000:9000
-      - 127.0.0.1:9001:9001
-    image: plextrac/minio:stable
-    restart: always
     volumes:
-      - minio-data:/data
-    entrypoint: minio
-    command: server /data --console-address ':9001' --address '0.0.0.0:9000'
+      - objectstore-data:/data
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-admin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?err}
-      MINIO_LOCAL_USER: ${MINIO_LOCAL_USER:-localadmin}
-      MINIO_LOCAL_PASSWORD: ${MINIO_LOCAL_PASSWORD:?err}
-      CLOUD_STORAGE_ENDPOINT: ${CLOUD_STORAGE_ENDPOINT:-127.0.0.1}
-      CLOUD_STORAGE_PORT: ${CLOUD_STORAGE_PORT:-9000}
-      CLOUD_STORAGE_SSL: ${CLOUD_STORAGE_SSL:-false}
       CLOUD_STORAGE_ACCESS_KEY: ${CLOUD_STORAGE_ACCESS_KEY:?err}
       CLOUD_STORAGE_SECRET_KEY: ${CLOUD_STORAGE_SECRET_KEY:?err}
-  minio-bootstrap:
-    image: plextrac/plextrac-minio-bootstrap:stable
-    depends_on:
-      - minio
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-admin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?err}
-      MINIO_LOCAL_USER: ${MINIO_LOCAL_USER:-localadmin}
-      MINIO_LOCAL_PASSWORD: ${MINIO_LOCAL_PASSWORD:?err}
-      CLOUD_STORAGE_ACCESS_KEY: ${CLOUD_STORAGE_ACCESS_KEY:?err}
-      CLOUD_STORAGE_SECRET_KEY: ${CLOUD_STORAGE_SECRET_KEY:?err}
-      MINIO_ENABLED : ${MINIO_ENABLED:-true}
       UPSTREAM_CLOUD_BUCKET: ${UPSTREAM_CLOUD_BUCKET:-cloud}
+    networks:
+      default:
+        # The API, the integration worker and nginx connect to minio:9000.
+        aliases:
+          - minio
 
   integration-worker:
     image: "plextrac/plextracapi:${UPGRADE_STRATEGY:-stable}"
@@ -543,6 +527,7 @@ volumes:
   letsencrypt: {}
   localesOverride: {}
   minio-data: {}
+  objectstore-data: {}
   postgres-data: {}
   postgres-initdb:
     driver: local

@@ -21,8 +21,9 @@ docker pull plextrac/plextracnginx:<NEXT_VERSION>
 docker pull plextrac/plextracdb:7.2.0
 docker pull redis:8.4.0-alpine
 docker pull plextrac/plextracpostgres:stable
+docker pull plextrac/plextrac-objectstore:stable
 # Save the images into a TAR(s)
-docker save -o plextrac_images.tar plextrac/plextracapi:<NEXT_VERSION> plextrac/plextracnginx:<NEXT_VERSION> plextrac/plextracdb:7.2.0 redis:6.2-alpine  plextrac/plextracpostgres:stable
+docker save -o plextrac_images.tar plextrac/plextracapi:<NEXT_VERSION> plextrac/plextracnginx:<NEXT_VERSION> plextrac/plextracdb:7.2.0 redis:6.2-alpine  plextrac/plextracpostgres:stable plextrac/plextrac-objectstore:stable
 ```
 
 > Note you'll want to specify the image's platform if there are differences between where you're pulling the image (e.g., linux/arm64) and the VM (linux/x86_64)
