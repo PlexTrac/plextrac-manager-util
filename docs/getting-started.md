@@ -52,6 +52,14 @@ $ plextrac install
 $ plextrac update
 ```
 
+### Remove the old MinIO data
+
+The object store replaced MinIO. The old MinIO volume holds only temporary upload files, and PlexTrac does not use it.
+To remove it:
+
+- Docker: `docker volume rm $(docker volume ls -q --filter label=com.docker.compose.volume=minio-data)`
+- Podman: `podman volume rm minio-data`, then `podman unshare rm -rf /opt/plextrac/volumes/minio`
+
 
 ## Troubleshooting
 

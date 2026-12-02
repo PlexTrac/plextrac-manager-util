@@ -69,8 +69,6 @@ CKEDITOR_SERVER_CONFIG=${CKEDITOR_SERVER_CONFIG:-}
 CONTAINER_RUNTIME=${CONTAINER_RUNTIME:-"docker"}
 LOCK_UPDATES=${LOCK_UPDATES:-"false"}
 LOCK_VERSION=${LOCK_VERSION:-}
-MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-`generateSecret`}
-MINIO_LOCAL_PASSWORD=${MINIO_LOCAL_PASSWORD:-`generateSecret`}
 CLOUD_STORAGE_ACCESS_KEY=${CLOUD_STORAGE_ACCESS_KEY:-`generateSecret 20`}
 CLOUD_STORAGE_SECRET_KEY=${CLOUD_STORAGE_SECRET_KEY:-`generateSecret`}
 CLOUD_STORAGE_ENDPOINT=${CLOUD_STORAGE_ENDPOINT:-"minio"}
@@ -272,7 +270,6 @@ function create_volume_directories() {
     stat "${PLEXTRAC_HOME}/volumes/redis" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/redis"
     stat "${PLEXTRAC_HOME}/volumes/nginx_ssl_certs" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/nginx_ssl_certs"
     stat "${PLEXTRAC_HOME}/volumes/nginx_logos" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/nginx_logos"
-    stat "${PLEXTRAC_HOME}/volumes/minio" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/minio"
     stat "${PLEXTRAC_HOME}/volumes/objectstore" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/objectstore"
     stat "${PLEXTRAC_HOME}/volumes/naxsi-waf/customer_curated.rules" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/naxsi-waf"; echo '## Custom WAF Rules Below' > "${PLEXTRAC_HOME}/volumes/naxsi-waf/customer_curated.rules"
   fi
