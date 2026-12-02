@@ -208,6 +208,11 @@ function updateComposeConfig() {
   if composeConfigNeedsUpdated >/dev/null; then
     log "$composeConfigDiff"
     if get_user_approval; then
+      if ! composeConfigValidWithOverrides "$decodedComposeFile"; then
+        error "The updated docker-compose.yml is not valid with your override files, so it was not applied"
+        log "Service minio is now objectstore, with the network alias minio. Remove or rename the minio service in your override files"
+        return 1
+      fi
       echo "$decodedComposeFile" > $targetComposeFile
       event__log_activity "config:update-dockercompose" "$composeConfigDiff"
     else
@@ -216,6 +221,22 @@ function updateComposeConfig() {
     fi
   fi
   log "Done."
+}
+
+# Validates a new docker-compose.yml with the override files before it replaces the current one.
+function composeConfigValidWithOverrides() {
+  if [ "$CONTAINER_RUNTIME" != "docker" ]; then return 0; fi
+  local candidate="${PLEXTRAC_HOME}/.docker-compose.candidate.yml" f output status=0
+  local files=()
+  echo "$1" > "$candidate"
+  while IFS= read -r f; do
+    if [ "$f" == "${PLEXTRAC_HOME}/docker-compose.yml" ]; then f="$candidate"; fi
+    files+=(-f "$f")
+  done < <(printf '%s\n' "${PLEXTRAC_HOME}"/docker-compose*.yml | sort -r)
+  output=$(docker compose "${files[@]}" config -q 2>&1) || status=$?
+  rm -f "$candidate"
+  if [ $status -ne 0 ]; then debug "$output"; fi
+  return $status
 }
 
 function validateComposeConfig() {
@@ -252,6 +273,7 @@ function create_volume_directories() {
     stat "${PLEXTRAC_HOME}/volumes/nginx_ssl_certs" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/nginx_ssl_certs"
     stat "${PLEXTRAC_HOME}/volumes/nginx_logos" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/nginx_logos"
     stat "${PLEXTRAC_HOME}/volumes/minio" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/minio"
+    stat "${PLEXTRAC_HOME}/volumes/objectstore" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/objectstore"
     stat "${PLEXTRAC_HOME}/volumes/naxsi-waf/customer_curated.rules" &>/dev/null || mkdir -vp "${PLEXTRAC_HOME}/volumes/naxsi-waf"; echo '## Custom WAF Rules Below' > "${PLEXTRAC_HOME}/volumes/naxsi-waf/customer_curated.rules"
   fi
 }
